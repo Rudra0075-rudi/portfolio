@@ -1,16 +1,39 @@
-# React + Vite
+# Rudra Joyti Maitra Soham — Portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+My personal portfolio, built with React and Vite, presenting projects in data analysis, web development, networking and AI automation.
 
-Currently, two official plugins are available:
+[View portfolio](https://portfolio-one-plum-alfe087pyb.vercel.app) · [LinkedIn](https://www.linkedin.com/in/rudra-joyti-maitra-soham-50a9623b8/) · [GitHub](https://github.com/Rudra0075-rudi)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Technology
+React 19, Vite, Tailwind CSS, Framer Motion, GSAP and Spline.
 
-## React Compiler
+## Run locally
+```bash
+npm install
+npm run dev
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Use the local URL printed by Vite.
 
-## Expanding the ESLint configuration
+## Commands
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Development server |
+| `npm run build` | Production build |
+| `npm run preview` | Preview the production build |
+| `npm run lint` | ESLint checks |
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Structure
+- [src/](src/): React application, components and styles
+- [public/](public/): static assets
+- [index.html](index.html): HTML entry point
+- [vite.config.js](vite.config.js): build configuration
+- [tailwind.config.js](tailwind.config.js): styling configuration
+
+## About me
+I’m a Computer Science graduate from BRAC University, based in Dhaka. I work with SQL, Python and Power BI, build web applications, and explore practical AI workflows with n8n.
+
+## Featured areas
+Data quality and dashboards · Full-stack development · Workflow automation · Graph-learning research
+
+**Author:** Rudra Joyti Maitra Soham
