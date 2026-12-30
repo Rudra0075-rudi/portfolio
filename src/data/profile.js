@@ -1,5 +1,5 @@
 export const profile = {
-  name: "Rudra Jyoti Maitra Soham",
+  name: "Rudra Joyti Maitra Soham",
   email: "rjmsoham2003@gmail.com",
   phone: "+880 1753-624327",
   location: "Dhaka, Bangladesh",

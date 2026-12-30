@@ -11,9 +11,9 @@ export default function ProjectDetail() {
 
   useEffect(() => {
     if (!project) return;
-    document.title = `${project.shortTitle ?? project.title} — Rudra Jyoti Maitra Soham`;
+    document.title = `${project.shortTitle ?? project.title} — Rudra Joyti Maitra Soham`;
     return () => {
-      document.title = "Rudra Jyoti Maitra Soham — Data & Automation";
+      document.title = "Rudra Joyti Maitra Soham — Data & Automation";
     };
   }, [project]);
 

@@ -50,7 +50,7 @@ export default function Hero() {
             </p>
 
             <h1 className="mt-7 font-display text-[clamp(2.1rem,4.9vw,4.4rem)] font-light uppercase leading-[0.98] tracking-tight">
-              <Scramble auto text="Rudra Jyoti" className="block" delay={100} speed={0.6} />
+              <Scramble auto text="Rudra Joyti" className="block" delay={100} speed={0.6} />
               <Scramble auto text="Maitra Soham" className="grad-text block" delay={400} speed={0.6} />
             </h1>
 

@@ -19,9 +19,9 @@ export default function Projects() {
   const shown = active === "all" ? projects : projects.filter((p) => p.category === active);
 
   useEffect(() => {
-    document.title = "Projects — Rudra Jyoti Maitra Soham";
+    document.title = "Projects — Rudra Joyti Maitra Soham";
     return () => {
-      document.title = "Rudra Jyoti Maitra Soham — Data & Automation";
+      document.title = "Rudra Joyti Maitra Soham — Data & Automation";
     };
   }, []);
 

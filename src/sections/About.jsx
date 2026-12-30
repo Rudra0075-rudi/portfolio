@@ -25,7 +25,7 @@ export default function About() {
               />
               <img
                 src={photo}
-                alt="Rudra Jyoti Maitra Soham"
+                alt="Rudra Joyti Maitra Soham"
                 loading="lazy"
                 className="absolute inset-x-0 bottom-0 mx-auto h-[94%] w-auto object-contain object-bottom"
               />
