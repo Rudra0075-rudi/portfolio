@@ -1,33 +1,49 @@
-import { FiGithub, FiMail } from "react-icons/fi";
+import { useEffect, useState } from "react";
+import { profile } from "../data/profile";
+import { applyTheme, currentTheme, themes } from "../lib/theme";
 
-const Footer = () => {
-    const year = new Date().getFullYear();
+export default function Footer() {
+  const [active, setActive] = useState(currentTheme);
 
-    return (
-        <footer className="border-t border-white/10 bg-black py-8">
-            <div className="container mx-auto flex flex-col items-center justify-between gap-4 px-6 text-sm text-gray-500 md:flex-row">
-                <p>© {year} Rudra Jyoti Maitra Soham. Built with React, Tailwind &amp; GSAP.</p>
-                <div className="flex items-center gap-5">
-                    <a
-                        href="https://github.com/Rudra0075-rudi"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="transition-colors hover:text-blue-400"
-                        aria-label="GitHub"
-                    >
-                        <FiGithub className="h-4 w-4" />
-                    </a>
-                    <a
-                        href="mailto:rjmsoham2003@gmail.com"
-                        className="transition-colors hover:text-blue-400"
-                        aria-label="Email"
-                    >
-                        <FiMail className="h-4 w-4" />
-                    </a>
-                </div>
-            </div>
-        </footer>
-    );
-};
+  useEffect(() => {
+    const onTheme = (e) => setActive(e.detail);
+    window.addEventListener("portfolio:theme", onTheme);
+    return () => window.removeEventListener("portfolio:theme", onTheme);
+  }, []);
 
-export default Footer;
+  return (
+    <footer className="mt-24 border-t border-rule">
+      <div className="page flex flex-col gap-6 py-8 font-mono text-xs uppercase tracking-[0.12em] text-faint md:flex-row md:items-center md:justify-between">
+        <p>
+          © {new Date().getFullYear()} {profile.name}
+        </p>
+
+        <div className="flex items-center gap-3" role="group" aria-label="Accent colour">
+          <span>Accent</span>
+          {Object.entries(themes).map(([key, t]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => applyTheme(key)}
+              aria-pressed={active === key}
+              aria-label={`${t.label} accent`}
+              title={t.label}
+              data-cursor={t.label}
+              className={`h-5 w-5 rounded-full transition-transform hover:scale-125 ${
+                active === key ? "ring-2 ring-ink ring-offset-2 ring-offset-void" : ""
+              }`}
+              style={{ background: `linear-gradient(135deg, rgb(${t.accent}), rgb(${t.accent2}))` }}
+            />
+          ))}
+        </div>
+
+        <p>
+          Press <kbd>`</kbd> for a terminal ·{" "}
+          <a className="link" href={`${profile.github}/portfolio`} target="_blank" rel="noreferrer">
+            Source
+          </a>
+        </p>
+      </div>
+    </footer>
+  );
+}

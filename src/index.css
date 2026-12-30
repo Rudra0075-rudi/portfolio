@@ -2,138 +2,436 @@
 @tailwind components;
 @tailwind utilities;
 
-html {
-  scroll-behavior: smooth;
-/* Hide default cursor */
+/* Colour tokens as RGB channels so Tailwind opacity modifiers work.
+   Accent values are the "aqua" theme; src/lib/theme.js swaps them at runtime. */
+:root {
+  --void: 5 7 12;
+  --panel: 11 15 23;
+  --ink: 233 240 245;
+  --muted: 150 163 178;
+  --faint: 110 123 140;
+  --rule: 30 38 52;
+  --accent: 79 240 216;
+  --accent-2: 198 255 94;
+  --hot: 255 122 89;
+  --orb-hue: 0deg;
+  color-scheme: dark;
 }
-
-body {
-  overflow-x: hidden;
-  font-family: Arial, Helvetica, sans-serif;
-  margin: 0;
-  padding: 0;
-  width: 100%;
-/* Hide default cursor */
-  position: relative;
-  background-color: black;
-  color: white;
-}
-
-/* Hide default cursor on interactive elements */
-
-
-/* Section styling */
-section {
-  position: relative;
-  width: 100%;
-  min-height: 100vh;
-  overflow: hidden;
-}
-
-/* Offset anchor scrolling for the fixed header */
-section[id] {
-  scroll-margin-top: 5.5rem;
-}
-
-
-.panel {
-  width: 100%;
-  height: 100vh;
-}
-
-.pin-spacer {
-  height: 200vh;
-}
-
-
-/* Show default cursor on mobile */
-@media (max-width: 768px) {
-  html,
-  body,
-  a,
-  button,
-  input,
-  textarea,
-  select {
-    cursor: auto;
-  }
-}
-
-/* Responsive text sizing */
-@media (max-width: 640px) {
-  h1 {
-    font-size: 2.5rem !important;
-  }
-
-  h2 {
-    font-size: 2rem !important;
-  }
-
-  p {
-    font-size: 1rem !important;
-  }
-
-  .panel-title {
-    font-size: 2rem !important;
-  }
-
-  .panel-desc {
-    font-size: 1rem !important;
-  }
-}
-
-
 
 @layer base {
-  * {
-    @apply border-border ;
-  }
+  /* clip (not hidden) so decorative overflow never causes sideways scroll and sticky still works */
+  html,
   body {
-    @apply bg-background text-foreground ;
+    overflow-x: clip;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    @apply bg-void font-sans text-ink antialiased;
+    font-size: 17px;
+    line-height: 1.6;
+  }
+
+  /* Faint blueprint grid behind everything, fading out towards the edges. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgb(var(--ink) / 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(var(--ink) / 0.03) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, black 30%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, black 30%, transparent 100%);
+  }
+
+  ::selection {
+    background: rgb(var(--accent) / 0.3);
+    color: rgb(var(--ink));
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--accent));
+    outline-offset: 3px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: rgb(var(--void));
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgb(var(--rule));
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgb(var(--accent) / 0.6);
+  }
+
+  kbd {
+    @apply border border-rule bg-panel px-1.5 py-0.5 font-mono text-[0.7rem] text-accent;
   }
 }
 
-/* Skills orbit */
-@keyframes orbit-spin {
-  from {
-    transform: rotate(0deg);
+@layer components {
+  .page {
+    @apply mx-auto w-full max-w-page px-4 sm:px-8;
   }
-  to {
-    transform: rotate(360deg);
+
+  .label {
+    @apply font-mono text-[0.7rem] uppercase tracking-[0.16em] text-faint;
+  }
+
+  .link {
+    @apply underline decoration-rule decoration-1 underline-offset-[5px] transition-colors hover:text-accent hover:decoration-accent;
+  }
+
+  .btn {
+    @apply relative inline-flex items-center gap-2 border border-transparent px-5 py-3 font-mono text-[0.8rem] uppercase tracking-[0.12em] text-void transition-[color,box-shadow,background-position];
+    background-image: linear-gradient(100deg, rgb(var(--accent)), rgb(var(--accent-2)), rgb(var(--accent)));
+    background-size: 200% 100%;
+  }
+  .btn:hover {
+    background-position: 100% 0;
+    box-shadow:
+      0 0 28px rgb(var(--accent) / 0.45),
+      0 0 60px rgb(var(--accent-2) / 0.2);
+  }
+
+  .btn-ghost {
+    @apply relative inline-flex items-center gap-2 border border-rule bg-void/40 px-4 py-3 font-mono text-[0.8rem] uppercase tracking-[0.12em] text-muted transition-colors hover:border-accent hover:text-accent;
+  }
+
+  /* Animated two-tone gradient text. */
+  .grad-text {
+    background-image: linear-gradient(100deg, rgb(var(--accent)) 0%, rgb(var(--accent-2)) 50%, rgb(var(--accent)) 100%);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shimmer 6s linear infinite;
+  }
+
+  /* Chromatic split on hover for big titles. */
+  .glitch {
+    transition: text-shadow 0.2s;
+  }
+  .group:hover .glitch,
+  .glitch:hover {
+    text-shadow:
+      -2px 0 rgb(var(--hot) / 0.7),
+      2px 0 rgb(var(--accent) / 0.7);
   }
 }
 
-.orbit-ring-spin,
-.orbit-counter-spin {
-  animation-name: orbit-spin;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
+/* ---------- Cards: cursor spotlight, lit border, optional tilt ---------- */
+.spot {
+  position: relative;
+  isolation: isolate;
+}
+.spot::before,
+.spot::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.spot::before {
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(480px circle at var(--mx, 50%) var(--my, 50%), rgb(var(--accent) / 0.12), transparent 45%);
+}
+.spot::after {
+  inset: -1px;
+  padding: 1px;
+  background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), rgb(var(--accent)), rgb(var(--accent-2) / 0.5) 30%, transparent 60%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.spot:hover::before,
+.spot:hover::after {
+  opacity: 1;
+}
+.tilt {
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  will-change: transform;
+}
+.tilt.is-tilting {
+  transition: transform 0.12s ease-out;
 }
 
-.orbit-system:hover .orbit-ring-spin,
-.orbit-system:hover .orbit-counter-spin {
+.magnetic {
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Corner brackets: drop <Brackets /> inside a relative .group element. */
+.bracket {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-color: rgb(var(--accent));
+  opacity: 0;
+  transition: opacity 0.2s, transform 0.25s;
+}
+.bracket-tl { top: -1px; left: -1px; border-top-width: 1px; border-left-width: 1px; transform: translate(6px, 6px); }
+.bracket-tr { top: -1px; right: -1px; border-top-width: 1px; border-right-width: 1px; transform: translate(-6px, 6px); }
+.bracket-bl { bottom: -1px; left: -1px; border-bottom-width: 1px; border-left-width: 1px; transform: translate(6px, -6px); }
+.bracket-br { bottom: -1px; right: -1px; border-bottom-width: 1px; border-right-width: 1px; transform: translate(-6px, -6px); }
+.group:hover .bracket,
+.bracket-on .bracket {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- Scroll reveal (toggled by <Reveal />) ---------- */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  filter: blur(6px);
+  transition:
+    opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1),
+    filter 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.reveal.is-in {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+/* Headings that slide up word by word. */
+.w {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+.w > span {
+  display: inline-block;
+  transform: translateY(110%) rotate(4deg);
+  transform-origin: left bottom;
+  transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition-delay: calc(var(--i) * 45ms + 120ms);
+}
+.is-in .w > span {
+  transform: none;
+}
+
+/* Research bars draw in. */
+.bar {
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.is-in .bar {
+  transform: scaleX(1);
+}
+
+.rise {
+  animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.booting .rise {
   animation-play-state: paused;
 }
 
-@keyframes orbit-ping {
-  0% {
-    transform: translate(-50%, -50%) scale(1);
-    opacity: 0.6;
-  }
-  100% {
-    transform: translate(-50%, -50%) scale(4.2);
-    opacity: 0;
-  }
+/* ---------- Hero ambience ---------- */
+.aurora {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(90px);
+  opacity: 0.35;
+}
+.aurora-1 { background: rgb(var(--accent) / 0.55); width: 42vw; height: 42vw; top: -10%; right: 5%; animation: drift1 18s ease-in-out infinite; }
+.aurora-2 { background: rgb(var(--accent-2) / 0.35); width: 30vw; height: 30vw; bottom: -10%; left: 10%; animation: drift2 22s ease-in-out infinite; }
+.aurora-3 { background: rgb(var(--hot) / 0.25); width: 22vw; height: 22vw; top: 30%; left: 45%; animation: drift3 26s ease-in-out infinite; }
+
+/* Pure-CSS stand-in for the Spline orb on phones and while it loads. */
+.css-orb {
+  border-radius: 9999px;
+  background:
+    radial-gradient(circle at 34% 30%, rgb(var(--accent) / 0.6), transparent 28%),
+    radial-gradient(circle at 70% 78%, rgb(var(--accent-2) / 0.25), transparent 40%),
+    radial-gradient(circle at 50% 50%, #0d1a20 0%, #05080c 62%, #020305 100%);
+  box-shadow:
+    inset -18px -24px 60px rgb(0 0 0 / 0.8),
+    inset 10px 12px 40px rgb(var(--accent) / 0.25),
+    0 0 80px rgb(var(--accent) / 0.2);
 }
 
-.orbit-ping {
-  animation: orbit-ping 3.6s cubic-bezier(0.2, 0.6, 0.4, 1) infinite;
+/* ---------- Custom cursor (fine pointers only) ---------- */
+html.has-cursor,
+html.has-cursor * {
+  cursor: none !important;
+}
+.cursor-dot,
+.cursor-ring {
+  display: none;
+}
+html.has-cursor .cursor-dot,
+html.has-cursor .cursor-ring {
+  display: grid;
+}
+.cursor-dot,
+.cursor-ring {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 100;
+  pointer-events: none;
+  border-radius: 9999px;
+  opacity: 0;
+}
+.cursor-visible .cursor-dot,
+.cursor-visible .cursor-ring {
+  opacity: 1;
+}
+.cursor-dot {
+  width: 6px;
+  height: 6px;
+  background: rgb(var(--accent));
+  box-shadow: 0 0 10px rgb(var(--accent));
+  transition: opacity 0.2s;
+}
+.cursor-ring {
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid rgb(var(--accent) / 0.6);
+  transition:
+    width 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
+    height 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
+    background-color 0.3s,
+    border-color 0.3s,
+    opacity 0.2s;
+}
+.cursor-ring span {
+  font: 500 0.6rem/1 "IBM Plex Mono", monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgb(var(--void));
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.cursor-ring.is-hover {
+  width: 54px;
+  height: 54px;
+  border-color: rgb(var(--accent));
+  background: rgb(var(--accent) / 0.08);
+}
+.cursor-ring.has-label {
+  width: 78px;
+  height: 78px;
+  background: rgb(var(--accent));
+  border-color: transparent;
+}
+.cursor-ring.has-label span {
+  opacity: 1;
+}
+.cursor-ring.is-down {
+  width: 26px;
+  height: 26px;
+}
+
+/* ---------- Intro ---------- */
+.boot-half {
+  transition: transform 0.8s cubic-bezier(0.8, 0, 0.2, 1);
+}
+.boot-leaving .boot-top { transform: translateY(-100%); }
+.boot-leaving .boot-bottom { transform: translateY(100%); }
+.boot-content {
+  transition: opacity 0.3s, transform 0.3s;
+}
+.boot-leaving .boot-content { opacity: 0; transform: scale(0.97); }
+
+/* ---------- Page transitions ---------- */
+.page-enter {
+  animation: pageIn 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.route-sweep {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 2px;
+  z-index: 60;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgb(var(--accent)), rgb(var(--accent-2)), transparent);
+  box-shadow: 0 0 24px rgb(var(--accent));
+  animation: sweep 0.8s cubic-bezier(0.6, 0, 0.2, 1) forwards;
+}
+
+/* `party` in the terminal */
+html.party {
+  animation: hue 2.4s linear;
+}
+
+/* ---------- Keyframes ---------- */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(18px); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes shimmer {
+  to { background-position: -200% 0; }
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+.spin-slow { animation: spin 40s linear infinite; }
+.spin-slower { animation: spin 70s linear infinite reverse; }
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-18px); }
+}
+.float { animation: float 7s ease-in-out infinite; }
+@keyframes ping {
+  75%, 100% { transform: scale(2.4); opacity: 0; }
+}
+.ping { animation: ping 1.6s cubic-bezier(0, 0, 0.2, 1) infinite; }
+@keyframes blink {
+  50% { opacity: 0; }
+}
+.blink { animation: blink 1s steps(1) infinite; }
+@keyframes drift1 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-8vw, 6vh) scale(1.15); }
+}
+@keyframes drift2 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(10vw, -8vh) scale(0.9); }
+}
+@keyframes drift3 {
+  0%, 100% { transform: translate(0, 0); }
+  33% { transform: translate(-6vw, 8vh); }
+  66% { transform: translate(6vw, -4vh); }
+}
+@keyframes pageIn {
+  from { opacity: 0; transform: translateY(14px); filter: blur(8px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes sweep {
+  from { transform: translateY(0); opacity: 1; }
+  to { transform: translateY(100vh); opacity: 0; }
+}
+@keyframes hue {
+  to { filter: hue-rotate(360deg); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .orbit-ring-spin,
-  .orbit-counter-spin,
-  .orbit-ping {
+  .rise, .spin-slow, .spin-slower, .float, .ping, .blink, .grad-text, .aurora, .page-enter {
     animation: none !important;
+  }
+  .route-sweep { display: none; }
+  .reveal, .w > span, .bar {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition: none;
   }
 }
